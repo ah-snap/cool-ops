@@ -32,7 +32,6 @@ const SECTIONS: ExportSection[] = [
             SettingsKeys.pgPort,
             SettingsKeys.pgDatabase,
             SettingsKeys.snowdbHost,
-            SettingsKeys.snowdbForwardUser,
         ],
     },
     {
@@ -150,7 +149,6 @@ export default function SettingsPage() {
                 <TextField label="Port" value={settings.pgPort} onChange={settingsSetter.setPgPort} />
                 <TextField label="Database" value={settings.pgDatabase} onChange={settingsSetter.setPgDatabase} />
                 <TextField label="Forward Host" value={settings.snowdbHost} onChange={settingsSetter.setSnowdbHost} />
-                <TextField label="Forward User" value={settings.snowdbForwardUser} onChange={settingsSetter.setSnowdbForwardUser} />
             </SettingsSection>
 
             <SettingsSection title="AWS / Port Forwards">

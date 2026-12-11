@@ -19,7 +19,6 @@ export type PortForwardDefinition = {
     resolveArgs?: () => Promise<string[]>;
 };
 
-const snowdbSshKeyPath = process.env.PORT_FORWARD_SNOWDB_SSH_KEY_PATH || "/run/keys/snowdb.pem";
 const k8sContext = process.env.PORT_FORWARD_K8S_CONTEXT || "arn:aws:eks:us-east-2:367507620554:cluster/prod-cloud-services-green";
 const k8sNamespace = process.env.PORT_FORWARD_K8S_NAMESPACE || "boot-services";
 const k8sService = process.env.PORT_FORWARD_K8S_SERVICE || process.env.PORT_FORWARD_K8S_POD || "cs-license-process-boot";
@@ -34,7 +33,9 @@ const mongoLocalPort = process.env.PORT_FORWARD_MONGO_LOCAL_PORT || "9925";
 const mongoBindAddress = process.env.PORT_FORWARD_MONGO_BIND_ADDRESS || "127.0.0.1";
 
 const snowLocalPort = process.env.PORT_FORWARD_SNOWDB_LOCAL_PORT || "5433";
-const snowBindAddress = process.env.PORT_FORWARD_SNOWDB_BIND_ADDRESS || "127.0.0.1";
+const snowInternalPort = process.env.PORT_FORWARD_SNOWDB_INTERNAL_PORT || "15432";
+const snowSsmTarget = process.env.SNOWDB_SSM_TARGET || "i-066affb46eceee45b";
+const snowSsmRegion = process.env.SNOWDB_SSM_REGION || "us-east-1";
 
 export const portForwardDefinitions: PortForwardDefinition[] = [
     {
@@ -122,60 +123,27 @@ export const portForwardDefinitions: PortForwardDefinition[] = [
         id: "snowdb-postgres-5433",
         name: `SnowDB Postgres (${snowLocalPort})`,
         description:
-            `SSH local port-forward to SnowDB Postgres on localhost:${snowLocalPort}, using the settings-store host and forward user.`,
-        command: "ssh",
-        args: [
-            "-i",
-            snowdbSshKeyPath,
-            "-N",
-            "-o",
-            "StrictHostKeyChecking=no",
-            "-o",
-            "UserKnownHostsFile=/dev/null",
-            "-o",
-            "AddressFamily=inet",
-            "-o",
-            "ServerAliveInterval=30",
-            "-o",
-            "ServerAliveCountMax=3",
-            "-o",
-            "TCPKeepAlive=yes",
-            "-o",
-            "ExitOnForwardFailure=yes",
-            "-L",
-            `${snowBindAddress}:${snowLocalPort}:localhost:5432`,
-            ""
-        ],
-        listenPorts: [Number(snowLocalPort)],
-        resolveArgs: async () => {
-            const [snowHost, snowForwardUser] = await Promise.all([
+            `AWS SSM port-forward to SnowDB Postgres (settings-store host, OvrC SSM profile) on localhost:${snowLocalPort}. ` +
+            "Relayed through socat so the forward is reachable on 0.0.0.0 (sibling containers + host publish).",
+        command: "bash",
+        args: ["/app/resources/portForwards/scripts/startSsmRemoteHostForward.sh"],
+        listenPorts: [Number(snowLocalPort), Number(snowInternalPort)],
+        resolveEnv: async () => {
+            const [snowHost, ovrcProdSsmProfile] = await Promise.all([
                 getSettingValue("SNOWDB_HOST"),
-                getSettingValue("SNOWDB_FORWARD_USER"),
+                getSettingValue("OVRC_PROD_SSM_PROFILE"),
             ]);
 
-            return [
-                "-i",
-                snowdbSshKeyPath,
-                "-N",
-                "-o",
-                "StrictHostKeyChecking=no",
-                "-o",
-                "UserKnownHostsFile=/dev/null",
-                "-o",
-                "AddressFamily=inet",
-                // See mongo-socks-9925 for rationale on these keepalive options.
-                "-o",
-                "ServerAliveInterval=30",
-                "-o",
-                "ServerAliveCountMax=3",
-                "-o",
-                "TCPKeepAlive=yes",
-                "-o",
-                "ExitOnForwardFailure=yes",
-                "-L",
-                `${snowBindAddress}:${snowLocalPort}:${snowHost || "localhost"}:5432`,
-                snowForwardUser || ""
-            ];
+            return {
+                FORWARD_LABEL: "snowdb-postgres",
+                SSM_TARGET: snowSsmTarget,
+                SSM_REGION: snowSsmRegion,
+                SSM_PROFILE: ovrcProdSsmProfile || "ovrc_prod_ssm",
+                REMOTE_HOST: snowHost || "localhost",
+                REMOTE_PORT: "5432",
+                LISTEN_PORT: snowLocalPort,
+                INTERNAL_PORT: snowInternalPort,
+            };
         }
     },
     {

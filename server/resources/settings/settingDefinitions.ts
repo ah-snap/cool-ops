@@ -35,7 +35,6 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     { key: "PORT_FORWARD_AWS_CODEARTIFACT_DOMAIN", envVar: "PORT_FORWARD_AWS_CODEARTIFACT_DOMAIN", secure: false, defaultValue: "control4" },
     { key: "SNOWDB_HOST", envVar: "SNOWDB_HOST", secure: false, defaultValue: "localhost" },
     { key: "SECURITY16_FORWARDING_HOST", envVar: "SECURITY16_FORWARDING_HOST", secure: false, defaultValue: "127.0.0.1" },
-    { key: "SNOWDB_FORWARD_USER", envVar: "SNOWDB_FORWARD_USER", secure: false, defaultValue: "" },
     { key: "REQUESTS_URL", envVar: "REQUESTS_URL", secure: false, defaultValue: "" },
     { key: "REQUESTS_API_KEY", envVar: "REQUESTS_API_KEY", secure: true, defaultValue: "" },
     { key: "STRIPE_API_KEY", envVar: "STRIPE_API_KEY", secure: true, defaultValue: "" },

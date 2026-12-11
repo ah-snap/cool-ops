@@ -54,6 +54,15 @@ cleanup() {
       kill -KILL "$pid" 2>/dev/null || true
     fi
   done
+
+  # `aws ssm start-session` runs session-manager-plugin as a child. If the
+  # aws process dies first, the plugin is orphaned but still holds our
+  # stdout/stderr pipes open, so the port-forward manager never sees this
+  # script exit and the forward looks "running" while it's dead. The manager
+  # spawns us detached (we lead our own process group), so signal the whole
+  # group, ignoring the signal ourselves.
+  trap '' TERM
+  kill -TERM 0 2>/dev/null || true
 }
 
 trap cleanup EXIT INT TERM

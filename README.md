@@ -18,14 +18,13 @@ Before you start, this setup assumes the following already exist on your machine
 - `~/.aws` is configured with the AWS profiles you use for SSO and port forwarding
 - `~/.kube/config` exists if you plan to use the Kubernetes license-service port forward
 - Your AWS SSO access works from the host machine
-- You have the `prodovrckey.pem` and `snowdb.pem` private keys available
+- You have the `prodovrckey.pem` private key available
 
 The dev compose file mounts these host locations into the `api` container:
 
 - `${HOME:-${USERPROFILE}}/.aws` -> `/root/.aws`
 - `${HOME:-${USERPROFILE}}/.kube` -> `/root/.kube`
 - `./prodovrckey.pem` -> `/run/keys/prodovrckey.pem`
-- `./snowdb.pem` -> `/run/keys/snowdb.pem`
 
 On macOS and Linux, `HOME` is used automatically. On Windows, Compose falls back to `USERPROFILE`.
 
@@ -157,20 +156,16 @@ This should usually be one of the credential profiles defined in `PORT_FORWARD_A
 
 - `SNOWDB_HOST`
 - `SECURITY16_FORWARDING_HOST`
-- `SNOWDB_FORWARD_USER`
 
 Use the actual values your team expects for your environment.
 
 `SECURITY16_FORWARDING_HOST` is the SQL host that the jumpbox connects to, not the jumpbox itself.
 
+`SNOWDB_HOST` is the SnowDB RDS endpoint (e.g. `prod-snow.cluster-....us-east-1.rds.amazonaws.com`). The SnowDB forward reaches it through an AWS SSM port-forwarding session on the `SNOWDB_SSM_TARGET` instance (set in `docker-compose.yml`, region `us-east-1`) using the `OVRC_PROD_SSM_PROFILE` profile, so it needs no SSH key.
+
 #### Private keys
 
-Copy these files into the project root:
-
-- `prodovrckey.pem`
-- `snowdb.pem`
-
-The compose file mounts them into the API container automatically.
+Copy `prodovrckey.pem` into the project root. The compose file mounts it into the forwards container automatically.
 
 ## Recommended Verification Before Startup
 
@@ -181,7 +176,6 @@ aws configure list-profiles
 test -f ~/.aws/config
 test -f ~/.kube/config
 test -f ./prodovrckey.pem
-test -f ./snowdb.pem
 ```
 
 ## Start the Dev Stack

@@ -188,7 +188,6 @@ export type Settings = {
     portForwardAwsCodeArtifactDomain: string;
     snowdbHost: string;
     security16ForwardingHost: string;
-    snowdbForwardUser: string;
     requestsUrl: string;
     requestsApiKey: string;
     stripeApiKey: string;
@@ -226,7 +225,6 @@ export type SettingsUpdate = {
     setPortForwardAwsCodeArtifactDomain: (value: string) => void;
     setSnowdbHost: (value: string) => void;
     setSecurity16ForwardingHost: (value: string) => void;
-    setSnowdbForwardUser: (value: string) => void;
     setRequestsUrl: (value: string) => void;
     setRequestsApiKey: (value: string) => void;
     setStripeApiKey: (value: string) => void;

@@ -25,7 +25,6 @@ export const SettingsKeys = {
     portForwardAwsCodeArtifactDomain: "PORT_FORWARD_AWS_CODEARTIFACT_DOMAIN",
     snowdbHost: "SNOWDB_HOST",
     security16ForwardingHost: "SECURITY16_FORWARDING_HOST",
-    snowdbForwardUser: "SNOWDB_FORWARD_USER",
     requestsUrl: "REQUESTS_URL",
     requestsApiKey: "REQUESTS_API_KEY",
     stripeApiKey: "STRIPE_API_KEY",
@@ -71,7 +70,6 @@ export default function useSettings(): [settings: Settings, settingsSetter: Sett
     const [portForwardAwsCodeArtifactDomain, setPortForwardAwsCodeArtifactDomain] = useServerStoredSettings(SettingsKeys.portForwardAwsCodeArtifactDomain, "");
     const [snowdbHost, setSnowdbHost] = useServerStoredSettings(SettingsKeys.snowdbHost, "");
     const [security16ForwardingHost, setSecurity16ForwardingHost] = useServerStoredSettings(SettingsKeys.security16ForwardingHost, "");
-    const [snowdbForwardUser, setSnowdbForwardUser] = useServerStoredSettings(SettingsKeys.snowdbForwardUser, "");
     const [requestsUrl, setRequestsUrl] = useServerStoredSettings(SettingsKeys.requestsUrl, "");
     const [requestsApiKey, setRequestsApiKey] = useServerStoredSettings(SettingsKeys.requestsApiKey, "");
     const [stripeApiKey, setStripeApiKey] = useServerStoredSettings(SettingsKeys.stripeApiKey, "");
@@ -108,7 +106,6 @@ export default function useSettings(): [settings: Settings, settingsSetter: Sett
             portForwardAwsCodeArtifactDomain,
             snowdbHost,
             security16ForwardingHost,
-            snowdbForwardUser,
             requestsUrl,
             requestsApiKey,
             stripeApiKey,
@@ -143,7 +140,6 @@ export default function useSettings(): [settings: Settings, settingsSetter: Sett
             setPortForwardAwsCodeArtifactDomain,
             setSnowdbHost,
             setSecurity16ForwardingHost,
-            setSnowdbForwardUser,
             setRequestsUrl,
             setRequestsApiKey,
             setStripeApiKey,
