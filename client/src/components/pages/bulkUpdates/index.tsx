@@ -11,6 +11,7 @@ export default function BulkUpdates() {
         <NavigationLink to="/whiteLabelAssistRequests">White Label Assist Requests</NavigationLink>
         <NavigationLink to="/dataChangeRequests">Data Change Requests</NavigationLink>
         <NavigationLink to="/bulkRevokeLicenses">Bulk Revoke Licenses</NavigationLink>
+        <NavigationLink to="/bulkCancelSubscriptions">Bulk Cancel Subscriptions</NavigationLink>
       </ul>
     </div>
   );

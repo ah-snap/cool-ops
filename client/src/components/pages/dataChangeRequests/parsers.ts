@@ -6,12 +6,14 @@
 export type DataChangeRequestType =
     | "ShowroomDemoLicenses"
     | "MarkAccountAsConnect"
-    | "MarkAccountAsLegacy";
+    | "MarkAccountAsLegacy"
+    | "WLAssist";
 
 export const DATA_CHANGE_REQUEST_TYPES: DataChangeRequestType[] = [
     "ShowroomDemoLicenses",
     "MarkAccountAsConnect",
     "MarkAccountAsLegacy",
+    "WLAssist",
 ];
 
 // The server-of-record sometimes ships slightly different casing (e.g.
@@ -32,7 +34,13 @@ export interface AccountTypeChangeParsed {
     accountNameOrMac: string;
 }
 
-export type ParsedPayload = ShowroomDemoLicensesParsed | AccountTypeChangeParsed;
+export interface WLAssistParsed {
+    requestDate: string;
+    licenseType: string;
+    mac: string;
+}
+
+export type ParsedPayload = ShowroomDemoLicensesParsed | AccountTypeChangeParsed | WLAssistParsed;
 
 export type ParseResult<T extends ParsedPayload> =
     | { valid: true; parsed: T }
@@ -78,10 +86,28 @@ class AccountTypeChangeParser implements DataChangeRequestParser<AccountTypeChan
     }
 }
 
+class WLAssistParser implements DataChangeRequestParser<WLAssistParsed> {
+    readonly type = "WLAssist" as const;
+
+    // Pipe-delimited: RequestDate|LicenseType|MacAddress
+    parse(data: string): ParseResult<WLAssistParsed> {
+        const parts = (data ?? "").split("|").map(p => p.trim());
+        if (parts.length !== 3) {
+            return { valid: false, reason: "data must be RequestDate|LicenseType|MacAddress" };
+        }
+        const [requestDate, licenseType, mac] = parts;
+        if (!mac) {
+            return { valid: false, reason: "MAC address is required" };
+        }
+        return { valid: true, parsed: { requestDate, licenseType, mac } };
+    }
+}
+
 const PARSERS: Record<DataChangeRequestType, DataChangeRequestParser<ParsedPayload>> = {
     ShowroomDemoLicenses: new ShowroomDemoLicensesParser(),
     MarkAccountAsConnect: new AccountTypeChangeParser("MarkAccountAsConnect"),
     MarkAccountAsLegacy: new AccountTypeChangeParser("MarkAccountAsLegacy"),
+    WLAssist: new WLAssistParser(),
 };
 
 export function getParser(type: string): DataChangeRequestParser<ParsedPayload> | null {
@@ -103,4 +129,8 @@ export function isShowroomParsed(parsed: ParsedPayload): parsed is ShowroomDemoL
 
 export function isAccountTypeParsed(parsed: ParsedPayload): parsed is AccountTypeChangeParsed {
     return "accountNameOrMac" in parsed;
+}
+
+export function isWLAssistParsed(parsed: ParsedPayload): parsed is WLAssistParsed {
+    return "mac" in parsed;
 }

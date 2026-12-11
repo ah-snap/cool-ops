@@ -11,21 +11,37 @@ import type {
 } from "../../../actions/dataChangeRequestActions.ts";
 import * as dealerActions from "../../../actions/dealerActions.ts";
 import * as accountActions from "../../../actions/accountActions.ts";
+import * as licenseActions from "../../../actions/licenseActions.ts";
+import * as bulkAssistActions from "../../../actions/bulkAssistActions.ts";
+import LicensesDisplay from "../../LicensesDisplay.tsx";
 import { isServerError, parseApiResponse } from "../../../actions/apiClient.ts";
 import { apiUrl } from "../../../config.ts";
-import type { DealerInfo, Mapping } from "../../../types.t";
+import type { DealerInfo, LicenseData, Mapping, SimpleAccountMapping } from "../../../types.t";
 import {
     isAccountTypeParsed,
     isShowroomParsed,
+    isWLAssistParsed,
     normalizeType,
     parseRequestData,
     type AccountTypeChangeParsed,
     type DataChangeRequestType,
     type ShowroomDemoLicensesParsed,
+    type WLAssistParsed,
 } from "./parsers.ts";
 import "./dataChangeRequests.css";
 
 const darkTheme = createTheme({ palette: { mode: "dark" } });
+
+function getDefaultExpirationDate(requestDate: string | undefined): string {
+    if (!requestDate) return "";
+
+    const date = new Date(requestDate);
+    if (Number.isNaN(date.getTime())) return "";
+
+    date.setUTCFullYear(date.getUTCFullYear() + 1);
+    date.setUTCDate(date.getUTCDate() + 7);
+    return date.toISOString().slice(0, 10);
+}
 
 function statusBadgeClass(status: DataChangeRequestStatus): string {
     return `dcReqStatusBadge dcReqStatus-${status.replace(/\s+/g, "")}`;
@@ -209,6 +225,27 @@ export default function DataChangeRequestDetails() {
                     targetType={normalizedType === "MarkAccountAsConnect" ? "Connect" : "Legacy"}
                     parsed={
                         parseResult && parseResult.valid && isAccountTypeParsed(parseResult.parsed)
+                            ? parseResult.parsed
+                            : null
+                    }
+                    parseError={
+                        parseResult && !parseResult.valid ? parseResult.reason : null
+                    }
+                    processing={processing}
+                    setProcessing={setProcessing}
+                    appendLog={appendLog}
+                    onStatus={patchStatus}
+                    onMarkInvalid={markInvalid}
+                    onReopen={reopen}
+                    onDelete={remove}
+                />
+            )}
+
+            {normalizedType === "WLAssist" && (
+                <WLAssistProcessSection
+                    request={request}
+                    parsed={
+                        parseResult && parseResult.valid && isWLAssistParsed(parseResult.parsed)
                             ? parseResult.parsed
                             : null
                     }
@@ -542,6 +579,171 @@ function AccountTypeProcessSection({
                     if (parsed?.accountNameOrMac) loadMapping(parsed.accountNameOrMac);
                 }}
             />
+        </>
+    );
+}
+
+// -------------------------------------------------------------
+// WLAssist: mirrors the existing White Label Assist Request page
+// (account lookup by MAC, SKU/expiration inputs, licenses grid).
+// -------------------------------------------------------------
+interface WLAssistProcessSectionProps {
+    request: DataChangeRequest;
+    parsed: WLAssistParsed | null;
+    parseError: string | null;
+    processing: boolean;
+    setProcessing: (value: boolean) => void;
+    appendLog: (line: string) => void;
+    onStatus: (status: DataChangeRequestStatus, notes?: string | null) => Promise<void>;
+    onMarkInvalid: () => void;
+    onReopen: () => void;
+    onDelete: () => void;
+}
+
+function WLAssistProcessSection({
+    request,
+    parsed,
+    parseError,
+    processing,
+    setProcessing,
+    appendLog,
+    onStatus,
+    onMarkInvalid,
+    onReopen,
+    onDelete,
+}: WLAssistProcessSectionProps) {
+    const [mac, setMac] = useState(parsed?.mac ?? "");
+    const [sku, setSku] = useState(parsed?.licenseType ?? "");
+    const [expirationDate, setExpirationDate] = useState(
+        getDefaultExpirationDate(parsed?.requestDate),
+    );
+
+    const [mapping, setMapping] = useState<SimpleAccountMapping | null>(null);
+    const [licenseData, setLicenseData] = useState<LicenseData[]>([]);
+    const [status, setStatus] = useState("");
+
+    useEffect(() => {
+        setMac(parsed?.mac ?? "");
+        setSku(parsed?.licenseType ?? "");
+        setExpirationDate(getDefaultExpirationDate(parsed?.requestDate));
+    }, [parsed]);
+
+    useEffect(() => {
+        if (!mac) {
+            setMapping(null);
+            return;
+        }
+        accountActions.getSimpleMappingInfoByCommonNameOrMac(mac).then(result => {
+            if (result && typeof result === "object" && "id" in result) {
+                setMapping(result as SimpleAccountMapping);
+            } else {
+                setMapping(null);
+            }
+        });
+    }, [mac]);
+
+    const refreshLicenses = async (accountName: string) => {
+        const result = await licenseActions.getLicensesForAccount(accountName);
+        if (Array.isArray(result)) {
+            setLicenseData(result as LicenseData[]);
+        } else {
+            setLicenseData([]);
+        }
+    };
+
+    useEffect(() => {
+        if (mapping?.name) {
+            refreshLicenses(mapping.name);
+        } else {
+            setLicenseData([]);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [mapping]);
+
+    const updateProcessStatus = (next: string) => {
+        setStatus(next);
+        appendLog(next);
+    };
+
+    const processRow = async () => {
+        if (!expirationDate) {
+            updateProcessStatus("Cannot process: requested expiration date is empty.");
+            return;
+        }
+        setProcessing(true);
+        try {
+            updateProcessStatus("Processing...");
+            await bulkAssistActions.process(
+                { macOrCommonName: mac, requestedExpirationDate: expirationDate, sku },
+                updateProcessStatus,
+            );
+            if (mapping?.name) await refreshLicenses(mapping.name);
+            await onStatus("Confirmed");
+            updateProcessStatus("Marked as confirmed.");
+        } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            updateProcessStatus(`Error: ${message}`);
+            await onStatus("Failed");
+        } finally {
+            setProcessing(false);
+        }
+    };
+
+    return (
+        <>
+            <div className="dcReqDetailGrid">
+                <label>License Type:</label>
+                <input type="text" value={parsed?.licenseType ?? ""} readOnly />
+                <label>MAC:</label>
+                <input type="text" value={parsed?.mac ?? ""} readOnly />
+                <label>Requested Date:</label>
+                <input type="text" value={parsed?.requestDate ?? ""} readOnly />
+                {parseError && (
+                    <>
+                        <label>Parse error:</label>
+                        <span className="dcReqInvalidReason">{parseError}</span>
+                    </>
+                )}
+            </div>
+
+            <div className="dcReqDetailGrid">
+                <label>Account Name:</label>
+                <input type="text" value={mapping?.name || "(not found)"} readOnly />
+                <label>SKU:</label>
+                <input
+                    type="text"
+                    value={sku}
+                    onChange={(e) => setSku(e.target.value)}
+                />
+                <label>MAC / Common Name:</label>
+                <input
+                    type="text"
+                    value={mac}
+                    onChange={(e) => setMac(e.target.value)}
+                />
+                <label>Expiration Date (YYYY-MM-DD):</label>
+                <input
+                    type="text"
+                    value={expirationDate}
+                    onChange={(e) => setExpirationDate(e.target.value)}
+                    placeholder="YYYY-MM-DD"
+                />
+                <label>Status:</label>
+                <input type="text" value={status} readOnly />
+            </div>
+
+            <ActionButtons
+                processing={processing}
+                canProcess={Boolean(mapping)}
+                onProcess={processRow}
+                onMarkInvalid={onMarkInvalid}
+                onReopen={onReopen}
+                onDelete={onDelete}
+                reopenVisible={request.status !== "Pending"}
+            />
+
+            <h2>Licenses for Account</h2>
+            <LicensesDisplay licenseData={licenseData} />
         </>
     );
 }

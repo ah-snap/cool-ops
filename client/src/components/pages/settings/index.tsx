@@ -62,6 +62,7 @@ const SECTIONS: ExportSection[] = [
         ],
     },
     { id: "requests", title: "Requests", keys: [SettingsKeys.requestsUrl, SettingsKeys.requestsApiKey] },
+    { id: "stripe", title: "Stripe", keys: [SettingsKeys.stripeApiKey] },
 ];
 
 function TextField({ label, value, onChange, secure }: { label: string; value: string; onChange: (value: string) => void; secure?: boolean; }) {
@@ -170,6 +171,10 @@ export default function SettingsPage() {
             <SettingsSection title="Requests">
                 <TextField label="Requests URL" value={settings.requestsUrl} onChange={settingsSetter.setRequestsUrl} />
                 <TextField label="Requests API Key" value={settings.requestsApiKey} onChange={settingsSetter.setRequestsApiKey} secure />
+            </SettingsSection>
+
+            <SettingsSection title="Stripe">
+                <TextField label="Stripe API Key" value={settings.stripeApiKey} onChange={settingsSetter.setStripeApiKey} secure />
             </SettingsSection>
         </div>
     );

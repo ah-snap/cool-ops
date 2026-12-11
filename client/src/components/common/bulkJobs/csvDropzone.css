@@ -1,0 +1,21 @@
+.csvDropzone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 320px;
+    max-width: 600px;
+    height: 80px;
+    border: dashed 2px #0658c2;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+    color: #333;
+    background-color: #f7f9fc;
+}
+
+.csvDropzoneDisabled {
+    border-color: #999;
+    color: #999;
+    cursor: not-allowed;
+    background-color: #eee;
+}

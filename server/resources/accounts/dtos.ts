@@ -59,8 +59,14 @@ export interface UpdateHandoffDateInput {
     handoffDate: Date | null;
 }
 
+export interface UpdateLegacyConnectUpgradeInput {
+    accountName: string;
+    legacyConnectUpgrade: boolean;
+}
+
 export interface AccountPatch {
     accountType?: "Connect" | "Legacy";
     connectTier?: ConnectTier | null;
     handoffDate?: Date | null;
+    legacyConnectUpgrade?: boolean;
 }

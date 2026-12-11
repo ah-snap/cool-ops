@@ -5,7 +5,10 @@ import {router} from './routes/router.ts';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import * as dotenv from 'dotenv';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
 import { runSettingsMigrations } from './resources/settings/migrate.ts';
+import { configureBulkJobSockets } from './common/bulkJobs/socket.ts';
 
 dotenv.config();
 app.use(cors());
@@ -28,6 +31,16 @@ try {
 	console.error('Failed to run settings migrations; settings-backed values will fall back to process.env.', err);
 }
 
-app.listen(PORT, () => {
+const httpServer = createServer(app);
+const io = new SocketIOServer(httpServer, {
+	cors: {
+		origin: '*',
+		methods: ['GET', 'POST']
+	}
+});
+
+configureBulkJobSockets(io);
+
+httpServer.listen(PORT, () => {
   console.log(`Server listening on ${PORT}`);
 });

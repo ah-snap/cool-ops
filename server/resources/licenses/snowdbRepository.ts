@@ -81,7 +81,15 @@ export async function insertLicenseAndTransaction({ transaction_id, c4_user_id, 
         );
 
         if (subscriptionIdResult.rows.length > 0) {
-            console.log(`Subscription with id ${subscription_id} already exists for transaction ${transaction_id}`);
+            console.log(`Subscription with id ${subscription_id} already exists for transaction ${transaction_id}; updating expiration date to ${expiration_date}`);
+            await client.query(
+                `UPDATE snow.subscription.system_subscription
+                 SET expiration_date = $3,
+                     modified_date = NOW()
+                 WHERE subscription_id = $1
+                   AND system_subscription_transaction_id = $2`,
+                [subscription_id, systemSubscriptionTransactionId, expiration_date]
+            );
         } else {
             await client.query(
                 `INSERT INTO snow.subscription.system_subscription

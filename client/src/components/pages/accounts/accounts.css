@@ -32,3 +32,54 @@
 .accountsExternalIdInput {
   width: 500px;
 }
+
+.debugTab .debugRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.debugTab select {
+  margin-left: 6px;
+}
+
+.debugBaseUrlInput {
+  width: 360px;
+}
+
+.debugDescription {
+  margin: 0 0 8px;
+  opacity: 0.7;
+}
+
+.debugRequest,
+.debugResponse {
+  background: rgb(18, 18, 18);
+  border-radius: 6px;
+  padding: 10px;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 12px;
+}
+
+.debugResponse {
+  max-height: 600px;
+  overflow: auto;
+}
+
+.debugMethod {
+  font-weight: bold;
+  color: rgb(120, 200, 120);
+}
+
+.debugWarning,
+.debugStatusBad {
+  color: rgb(240, 120, 120);
+}
+
+.debugStatusOk {
+  color: rgb(120, 200, 120);
+}

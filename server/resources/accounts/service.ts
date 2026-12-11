@@ -74,9 +74,16 @@ export async function patchAccount({ accountName, patch }: { accountName: string
         sanitized.handoffDate = parseHandoffDate(rawPatch.handoffDate);
     }
 
+    if ("legacyConnectUpgrade" in rawPatch) {
+        if (typeof rawPatch.legacyConnectUpgrade !== "boolean") {
+            throw new Error(`Invalid legacyConnectUpgrade '${String(rawPatch.legacyConnectUpgrade)}'. Must be a boolean.`);
+        }
+        sanitized.legacyConnectUpgrade = rawPatch.legacyConnectUpgrade;
+    }
+
     const updatedFields = Object.keys(sanitized) as (keyof AccountPatch)[];
     if (updatedFields.length === 0) {
-        throw new Error("No updatable fields provided. Supported fields: accountType, connectTier, handoffDate.");
+        throw new Error("No updatable fields provided. Supported fields: accountType, connectTier, handoffDate, legacyConnectUpgrade.");
     }
 
     await security16.withPool(() => repository.patchAccount({ accountName, patch: sanitized }));

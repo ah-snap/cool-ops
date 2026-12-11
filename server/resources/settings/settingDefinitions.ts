@@ -38,6 +38,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     { key: "SNOWDB_FORWARD_USER", envVar: "SNOWDB_FORWARD_USER", secure: false, defaultValue: "" },
     { key: "REQUESTS_URL", envVar: "REQUESTS_URL", secure: false, defaultValue: "" },
     { key: "REQUESTS_API_KEY", envVar: "REQUESTS_API_KEY", secure: true, defaultValue: "" },
+    { key: "STRIPE_API_KEY", envVar: "STRIPE_API_KEY", secure: true, defaultValue: "" },
 ];
 
 // AWS profile mapping keys, named after how the accounts show up in AWS

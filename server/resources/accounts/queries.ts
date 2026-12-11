@@ -86,3 +86,8 @@ export const updateHandoffDate = `
 UPDATE Security_16..Account
 SET handoff_date = @handoffDate
 WHERE Name = @accontName`
+
+export const updateLegacyConnectUpgrade = `
+UPDATE Security_16..Account
+SET legacy_connect_upgrade = @legacyConnectUpgrade
+WHERE Name = @accontName`

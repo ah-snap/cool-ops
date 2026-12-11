@@ -1,0 +1,30 @@
+.bulkJobBlurb {
+    max-width: 700px;
+    margin-bottom: 16px;
+    color: #444;
+}
+
+.bulkJobFileInfo {
+    margin: 8px 0;
+}
+
+.bulkJobErrors {
+    color: #c62828;
+    margin: 8px 0;
+}
+
+.bulkJobActions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 6px;
+}
+
+.bulkJobDownloadLink {
+    margin-left: auto;
+}
+
+.bulkJobStatusLine {
+    margin: 6px 0 14px;
+    font-weight: 500;
+}

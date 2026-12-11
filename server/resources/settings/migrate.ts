@@ -1,12 +1,13 @@
 import { getSettingsPool } from "../../common/settingsPostgres.ts";
 import * as createSettingsTable from "./migrations/001_create_settings_table.ts";
+import * as addStripeApiKey from "./migrations/002_add_stripe_api_key.ts";
 
 interface Migration {
     id: string;
     up: (client: import("pg").PoolClient) => Promise<void>;
 }
 
-const migrations: Migration[] = [createSettingsTable];
+const migrations: Migration[] = [createSettingsTable, addStripeApiKey];
 
 export async function runSettingsMigrations(): Promise<void> {
     const pool = getSettingsPool();

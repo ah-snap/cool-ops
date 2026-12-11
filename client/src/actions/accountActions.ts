@@ -19,6 +19,7 @@ export interface AccountPatch {
     accountType?: "Connect" | "Legacy";
     connectTier?: ConnectTier | null;
     handoffDate?: string | null;
+    legacyConnectUpgrade?: boolean;
 }
 
 export async function getAccountMappingByCommonNameOrMac(commonNameOrMac: string) : Promise<Mapping | ServerError | null> {

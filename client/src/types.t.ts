@@ -26,6 +26,7 @@ export type Mapping = {
     firmwareVersion?: string;
     connect_tier?: string | null;
     handoff_date?: string | null;
+    legacy_connect_upgrade?: boolean | null;
     error?: any;
 }
 
@@ -190,6 +191,7 @@ export type Settings = {
     snowdbForwardUser: string;
     requestsUrl: string;
     requestsApiKey: string;
+    stripeApiKey: string;
 
     cloudExperiencesDevMapping: AwsProfileMapping;
     cloudExperiencesProdMapping: AwsProfileMapping;
@@ -227,6 +229,7 @@ export type SettingsUpdate = {
     setSnowdbForwardUser: (value: string) => void;
     setRequestsUrl: (value: string) => void;
     setRequestsApiKey: (value: string) => void;
+    setStripeApiKey: (value: string) => void;
 
     setCloudExperiencesDevMapping: (value: AwsProfileMapping) => void;
     setCloudExperiencesProdMapping: (value: AwsProfileMapping) => void;

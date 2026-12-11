@@ -1,6 +1,6 @@
 import sql from "mssql";
 import * as queries from "./queries.js"
-import type { AccountPatch, CreateLegacyAccountInput, CreateLegacyAccountResultRow, MarkAccountAsConnectInput, UpdateAccountTypeInput, UpdateConnectTierInput, UpdateHandoffDateInput } from "./dtos.js";
+import type { AccountPatch, CreateLegacyAccountInput, CreateLegacyAccountResultRow, MarkAccountAsConnectInput, UpdateAccountTypeInput, UpdateConnectTierInput, UpdateHandoffDateInput, UpdateLegacyConnectUpgradeInput } from "./dtos.js";
 
 export async function createLegacyAccount({ accountName, firstName, lastName, email, address, city, state, postalCode, phone, country, companyName }: CreateLegacyAccountInput): Promise<CreateLegacyAccountResultRow[]> {
     const query = queries.createLegacyAccount;
@@ -71,6 +71,18 @@ export async function updateHandoffDate({ accountName, handoffDate }: UpdateHand
     return result.recordset;
 }
 
+export async function updateLegacyConnectUpgrade({ accountName, legacyConnectUpgrade }: UpdateLegacyConnectUpgradeInput): Promise<unknown[]> {
+    const query = queries.updateLegacyConnectUpgrade;
+
+    const request = new sql.Request();
+    request.input('accontName', sql.VarChar(25), accountName);
+    request.input('legacyConnectUpgrade', sql.Bit, legacyConnectUpgrade);
+
+    const result = await request.query(query);
+    console.log("Update Legacy Connect Upgrade Result", result);
+    return result.recordset;
+}
+
 export async function patchAccount({ accountName, patch }: { accountName: string; patch: AccountPatch }): Promise<void> {
     if (patch.accountType !== undefined) {
         await updateAccountType({ accountName, newType: patch.accountType });
@@ -80,5 +92,8 @@ export async function patchAccount({ accountName, patch }: { accountName: string
     }
     if (patch.handoffDate !== undefined) {
         await updateHandoffDate({ accountName, handoffDate: patch.handoffDate });
+    }
+    if (patch.legacyConnectUpgrade !== undefined) {
+        await updateLegacyConnectUpgrade({ accountName, legacyConnectUpgrade: patch.legacyConnectUpgrade });
     }
 }

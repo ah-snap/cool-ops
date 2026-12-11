@@ -50,6 +50,12 @@ const columns: GridColDef[] = [
         renderCell: (params) => <ConnectTierCell mapping={params.row} />,
     },
     {
+        field: 'legacy_connect_upgrade',
+        headerName: 'Legacy Connect Upgrade',
+        width: 180,
+        renderCell: (params) => <LegacyConnectUpgradeCell mapping={params.row} />,
+    },
+    {
         field: 'handoff_date',
         headerName: 'Handoff Date',
         width: 180,
@@ -168,6 +174,41 @@ function ConnectTierCell({ mapping }: { mapping: Row }) {
         <button onClick={() => setEditing(false)} disabled={saving}>Cancel</button>
     </div>;
 }
+
+function LegacyConnectUpgradeCell({ mapping }: { mapping: Row }) {
+    const [saving, setSaving] = useState(false);
+    const checked = Boolean(mapping.legacy_connect_upgrade);
+
+    // legacy_connect_upgrade lives on the C4 Account, not the OvrC side.
+    const isEditable = mapping.Source === "C4" && Boolean(mapping.Name);
+
+    if (!isEditable) {
+        return <input type="checkbox" checked={checked} disabled readOnly />;
+    }
+
+    const toggle = async () => {
+        if (saving) return;
+        setSaving(true);
+        const result = await patchAccount(mapping.Name, { legacyConnectUpgrade: !checked });
+        setSaving(false);
+
+        if (result && typeof result === "object" && "error" in result) {
+            alert((result as { error: string }).error);
+            return;
+        }
+
+        mapping.onRefresh?.();
+    };
+
+    return <input
+        type="checkbox"
+        checked={checked}
+        disabled={saving}
+        onClick={(e) => e.stopPropagation()}
+        onChange={toggle}
+    />;
+}
+
 const resolveExcludeAssist = (automationAccounts: Mapping["automationAccounts"], locationId?: string | null): boolean => {
     if (!automationAccounts || automationAccounts.length === 0) {
         return false;
@@ -176,6 +217,7 @@ const resolveExcludeAssist = (automationAccounts: Mapping["automationAccounts"],
     const match = automationAccounts.find(account => account.locationId === locationId);
     return (match ?? automationAccounts[0]).excludeAssist ?? false;
 }
+
 
 export const calculateC4Row = (mapping: Mapping, onRefresh?: () => void): Row => {
     return { 
@@ -247,7 +289,7 @@ export default function MappingDisplay({ mapping, onRefresh }: { mapping: Mappin
 
       const handleOnCellClick = (params: GridCellParams) => {
             // Skip copy behavior for cells that own their own interactions.
-            if (params.field === 'connect_tier' || params.field === 'excludeAssist' || params.field === 'testUser' || params.field === 'handoff_date') {
+            if (params.field === 'connect_tier' || params.field === 'excludeAssist' || params.field === 'testUser' || params.field === 'handoff_date' || params.field === 'legacy_connect_upgrade') {
                 return;
             }
 

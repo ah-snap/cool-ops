@@ -1,0 +1,22 @@
+.rateGauge {
+    max-width: 600px;
+    margin: 10px 0;
+}
+
+.rateGaugeLabel {
+    font-size: 0.9em;
+    margin-bottom: 4px;
+}
+
+.rateGaugeTrack {
+    width: 100%;
+    height: 10px;
+    background-color: #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.rateGaugeFill {
+    height: 100%;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}

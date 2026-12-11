@@ -11,9 +11,10 @@ import PageShell from "../../common/layout/PageShell.tsx";
 import ExtraInformationTab from "./tabs/ExtraInformationTab.tsx";
 import LicensesTab from "./tabs/LicensesTab.tsx";
 import AddressTab from "./tabs/AddressTab.tsx";
+import DebugTab from "./tabs/DebugTab.tsx";
 import "./accounts.css";
 
-type TabKey = "extra" | "licenses" | "address" | "users";
+type TabKey = "extra" | "licenses" | "address" | "users" | "debug";
 
 function handleAccountMapping(value: Mapping | ServerError | null, setMapping: React.Dispatch<React.SetStateAction<Mapping | null>>): void {
   if (!value || 'error' in value) {
@@ -143,6 +144,7 @@ export default function AccountsPage() {
             <Tab value="licenses" label="Licenses" />
             <Tab value="address" label="Address" />
             <Tab value="users" label="Users" />
+            <Tab value="debug" label="Debug" />
           </Tabs>
         </ThemeProvider>
 
@@ -165,6 +167,7 @@ export default function AccountsPage() {
           />
         )}
         {activeTab === "address" && <AddressTab mapping={mapping} />}
+        {activeTab === "debug" && <DebugTab mapping={mapping} />}
         {activeTab === "users" && (
           <div className="accountsTabSection">
             <p>Users tab coming soon.</p>

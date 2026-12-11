@@ -15,6 +15,7 @@ const BulkMissingLicensesPage = lazy(() => import("./bulkMissingLicenses/index.t
 const DealerPage = lazy(() => import("./dealerPage/index.tsx"));
 const BulkWhiteLabelAssist = lazy(() => import("./bulkWhiteLabelAssist/index.ts"));
 const BulkRevokeLicensePage = lazy(() => import("./bulkRevokeLicenses/index.ts"));
+const BulkCancelSubscriptionsPage = lazy(() => import("./bulkCancelSubscriptions/index.tsx"));
 const ManagePortForwardsPage = lazy(() => import("./managePortForwards/ManagePortForwardsPage.tsx"));
 const LicenseDetailsPage = lazy(() => import("./licenseDetails/LicenseDetailsPage.tsx"));
 const UsersPage = lazy(() => import("./users/index.ts"));
@@ -51,6 +52,7 @@ function MainPage() {
                             <Route path="/bulkMissingLicenses" element={<BulkMissingLicensesPage />} />
                             <Route path="/bulkWhiteLabelAssist" element={<BulkWhiteLabelAssist />} />
                             <Route path="/bulkRevokeLicenses" element={<BulkRevokeLicensePage />} />
+                            <Route path="/bulkCancelSubscriptions" element={<BulkCancelSubscriptionsPage />} />
                             <Route path="/managePortForwards" element={<ManagePortForwardsPage />} />
                             <Route path="/dealer" element={<DealerPage />} />
                             <Route path="/dealer/:dCode" element={<DealerPage />} />

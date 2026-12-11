@@ -28,6 +28,7 @@ export const SettingsKeys = {
     snowdbForwardUser: "SNOWDB_FORWARD_USER",
     requestsUrl: "REQUESTS_URL",
     requestsApiKey: "REQUESTS_API_KEY",
+    stripeApiKey: "STRIPE_API_KEY",
 
     cloudExperiencesDevMapping: "CloudExperiencesDevMapping",
     cloudExperiencesProdMapping: "CloudExperiencesProdMapping",
@@ -73,6 +74,7 @@ export default function useSettings(): [settings: Settings, settingsSetter: Sett
     const [snowdbForwardUser, setSnowdbForwardUser] = useServerStoredSettings(SettingsKeys.snowdbForwardUser, "");
     const [requestsUrl, setRequestsUrl] = useServerStoredSettings(SettingsKeys.requestsUrl, "");
     const [requestsApiKey, setRequestsApiKey] = useServerStoredSettings(SettingsKeys.requestsApiKey, "");
+    const [stripeApiKey, setStripeApiKey] = useServerStoredSettings(SettingsKeys.stripeApiKey, "");
 
     const [cloudExperiencesDevMapping, setCloudExperiencesDevMapping] = useServerStoredSettings(SettingsKeys.cloudExperiencesDevMapping, emptyMapping);
     const [cloudExperiencesProdMapping, setCloudExperiencesProdMapping] = useServerStoredSettings(SettingsKeys.cloudExperiencesProdMapping, emptyMapping);
@@ -109,6 +111,7 @@ export default function useSettings(): [settings: Settings, settingsSetter: Sett
             snowdbForwardUser,
             requestsUrl,
             requestsApiKey,
+            stripeApiKey,
             cloudExperiencesDevMapping,
             cloudExperiencesProdMapping,
             cloudServicesDevMapping,
@@ -143,6 +146,7 @@ export default function useSettings(): [settings: Settings, settingsSetter: Sett
             setSnowdbForwardUser,
             setRequestsUrl,
             setRequestsApiKey,
+            setStripeApiKey,
             setCloudExperiencesDevMapping,
             setCloudExperiencesProdMapping,
             setCloudServicesDevMapping,

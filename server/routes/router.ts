@@ -12,6 +12,8 @@ import { router as requestsRouter } from '../resources/requests.ts/router.ts';
 import { dataChangeRequestsRouter } from '../resources/dataChangeRequests/router.ts';
 import { testUserRouter } from '../resources/testUser/router.ts';
 import { settingsRouter } from '../resources/settings/router.ts';
+import { bulkStripeJobsRouter } from '../resources/bulkStripeJobs/router.ts';
+import { debugRouter } from '../resources/debug/router.ts';
 
 
 export const router = Router();
@@ -30,3 +32,5 @@ router.use('/users', usersRouter);
 router.use('/requests', requestsRouter);
 router.use('/dataChangeRequests', dataChangeRequestsRouter);
 router.use('/testUser', testUserRouter);
+router.use('/bulkStripeJobs', bulkStripeJobsRouter);
+router.use('/debug', debugRouter);
